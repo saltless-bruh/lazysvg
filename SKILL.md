@@ -1,0 +1,216 @@
+---
+name: svg-foundry
+description: "Create, optimize, animate, and restyle SVG — icons, logos, illustrations, charts, diagrams, loading spinners, progress rings, badges, favicons, and data visualizations — backed by a 120-chapter SVG reference library. Use this whenever the output is or should be vector markup, even when the user never says \"SVG\": asking for an icon set, a logo mark, an animated spinner or loader, a hand-built chart, a diagram, a scalable graphic for a README or a React/Vue component, or help with a graphic that looks wrong when resized. Also use it to fix existing SVG — a gradient or clip-path that renders as nothing, markup that will not scale, bloated Illustrator or Inkscape exports, missing accessibility, or a file that needs minifying. Covers paths, viewBox and coordinate systems, gradients, patterns, filters, masks, markers, text layout including multiline and international text, CSS and SMIL animation, embedding, and performance. Triggers on: \"draw SVG\", \"create SVG\", \"SVG icon\", \"SVG animation\", \"SVG chart\", \"SVG illustration\", \"optimize SVG\", \"SVG gradient\", \"SVG filter\", \"SVG pattern\", \"make SVG\", \"generate SVG\", \"SVG logo\", \"SVG spinner\", \"SVG progress\", \"vector icon\", \"scalable graphic\", \"画SVG\", \"做个SVG\", \"SVG图标\", \"SVG动画\", \"SVG图表\", \"优化SVG\"."
+---
+
+# SVG Foundry
+
+SVG is small enough to write by hand and subtle enough to get quietly wrong. A
+graphic can open fine in a browser and still be broken: a gradient referenced
+before it was defined paints nothing, two elements sharing an `id` make
+`url(#x)` pick the wrong one, a missing `viewBox` pins the artwork to one size
+the moment it is embedded. None of these raise an error.
+
+So this skill is built around two things: a reference library deep enough to
+answer the hard questions, and a checker that catches the quiet failures before
+the user sees them.
+
+```
+request ──▶ infer intent ──▶ build ──▶ check_svg.py ──▶ deliver
+                 │                          │
+                 ▼                          ▼
+          references/INDEX.md        refs resolve? ids unique?
+          (120 chapters, load         scalable? accessible?
+           only what you need)
+```
+
+## The reference library is the point — use it
+
+`references/` holds 120 chapters from five SVG books, about 400,000 words. It is
+there so you can answer precisely instead of approximating. Load a chapter when
+the task turns on a detail you would otherwise guess at — how `gradientUnits`
+changes coordinate meaning, how `preserveAspectRatio` actually crops, why
+multiline text needs `<tspan>` rather than `\n`.
+
+These are the chapters worth knowing by name:
+
+| Need | Read |
+|------|------|
+| viewBox, units, coordinate systems | `essentials-ch03.md`, `web-ch21.md` |
+| path commands, curves, arcs | `essentials-ch04.md`, `web-ch16.md` |
+| transforms, nesting, rotation centers | `essentials-ch06.md`, `web-ch27.md` |
+| gradients: linear, radial, units, spread | `colors-ch09.md`–`colors-ch12.md` |
+| patterns and textures | `colors-ch13.md`, `colors-ch14.md` |
+| filters: blur, shadow, color, turbulence | `essentials-ch11.md`, `web-ch37.md` |
+| clipping and masking | `essentials-ch09.md`, `web-ch35.md` |
+| strokes, dashes, line joins | `web-ch31.md` |
+| markers and arrowheads | `web-ch33.md` |
+| text basics and styling | `text-ch04.md`, `text-ch05.md` |
+| **multiline text** (no `\n` in SVG) | `text-ch07.md` |
+| text alignment and anchoring | `text-ch09.md`, `text-ch11.md` |
+| RTL / CJK / international text | `text-ch10.md` |
+| fitting text to a width | `text-ch14.md` |
+| text on a path | `text-ch12.md` |
+| CSS animation on SVG | `animation-ch04.md`, `web-ch44.md` |
+| SMIL (`<animate>`, path morphing) | `essentials-ch12.md` |
+| animating color, gradients, stops | `colors-ch17.md` |
+| UI motion: loaders, hover, micro-interactions | `animation-ch07.md` |
+| chart and data-driven motion | `animation-ch08.md` |
+| interactivity, events, scripting | `essentials-ch13.md`, `web-ch42.md` |
+| generating SVG programmatically | `essentials-ch15.md` |
+| embedding: inline vs img vs object | `web-ch08.md`, `modern-ch04.md` |
+| accessibility, ARIA, title/desc | `web-ch40.md` |
+| performance and best practices | `web-ch47.md`, `web-ch46.md` |
+| color keyword / attribute lookup | `colors-ch18.md`, `colors-ch19.md` |
+
+**`references/INDEX.md` lists all 120 chapters** with real titles and word counts.
+Go there when the table above does not cover the need. Word count is the signal
+worth trusting: entries under ~200 words are part dividers with no body, and book
+indexes are marked — loading those wastes a read for nothing.
+
+## Step 1 — Read the request before asking about it
+
+Most requests already say what they need. "A gear icon for a settings button"
+fixes the subject, the size class, and the fact that it wants a flat monochrome
+icon rather than an illustration. Build that, and show it.
+
+Ask a question only when the answer would change the markup materially and you
+genuinely cannot tell — most often the **delivery format**, when the surrounding
+context gives no hint:
+
+- a bare `.svg` file, embeddable anywhere
+- an HTML page with inline SVG and a `<style>` block (needed for CSS animation)
+- a React component with props for size and color
+- a Vue SFC
+
+Even then, prefer inferring from context over interrupting: a request mentioning
+a React app wants a component; one mentioning a README wants a file. When the
+context is truly silent and the choice matters, a single `AskUserQuestion` is
+right — but asking for confirmation on an obvious request costs the user a
+round-trip and buys nothing.
+
+Offering two or three variants is often better than asking. Icons and logos are
+taste, and showing beats describing.
+
+## Step 2 — Build it
+
+You already know `<rect>`, `<circle>`, and `M/L/C/Z`. What follows is the part
+that is genuinely easy to get wrong.
+
+**Set `viewBox`, omit fixed `width`/`height`.** `viewBox="0 0 24 24"` defines the
+coordinate space; a hardcoded `width="24"` then caps the rendered size wherever
+it is embedded. Leave sizing to CSS unless the user asked for a fixed size.
+Remember the y-axis points down.
+
+**Define every paint before you reference it.** A `fill="url(#grad)"` needs its
+`<linearGradient id="grad">` present, inside `<defs>`. This is the most common
+way generated SVG breaks, and it fails silently — the shape renders unpainted.
+
+```xml
+<defs>
+  <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0b1026"/>
+    <stop offset="1" stop-color="#2b3f6b"/>
+  </linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="url(#skyFade)"/>
+```
+
+**`gradientUnits` decides what the numbers mean.** Default
+`objectBoundingBox` treats coordinates as fractions of the shape's box, so `0`–`1`
+or percentages. `userSpaceOnUse` uses the drawing's own coordinates — necessary
+when one gradient must span several shapes consistently. Same split applies to
+`patternUnits` / `patternContentUnits`, which is why patterns so often come out
+at the wrong scale: see `colors-ch13.md`.
+
+**Clip is binary, mask is graduated.** `<clipPath>` cuts a hard edge from a shape
+outline. `<mask>` uses luminance, so white keeps, black hides, and grey fades —
+that is the one to reach for when a soft edge is wanted.
+
+**Markers need `orient="auto-start-reverse"`** to point the right way at both
+ends of a line, and `refX`/`refY` set the pivot that lands on the vertex.
+
+**`vector-effect="non-scaling-stroke"`** keeps stroke width constant when the
+graphic scales — usually what you want for icons and diagram rules.
+
+**Give ids meaning.** `skyFade` survives being merged into a page that already
+has gradients; `grad1` collides. Collisions matter because ids are
+document-global once the SVG is inlined.
+
+## Step 3 — Animate, when asked
+
+Prefer CSS for transforms and opacity — it is GPU-composited and easy to scope.
+Reach for SMIL (`<animate>`) for things CSS cannot touch, such as a path's `d`
+attribute or individual gradient stops.
+
+```css
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 1s linear infinite; transform-origin: center; }
+```
+
+Set `transform-origin: center`, since SVG elements otherwise rotate about the
+origin of the coordinate system rather than their own middle — a frequent cause
+of a spinner that orbits instead of spinning.
+
+For a draw-on effect, `stroke-dasharray` and `stroke-dashoffset` both need the
+path's real length; `getTotalLength()` gives it exactly, and overestimating is a
+safe fallback since the excess just sits off-screen.
+
+Honour `prefers-reduced-motion` — animation that cannot be turned off is an
+accessibility problem, not a flourish. `animation-ch07.md` has the UI patterns;
+`animation-ch08.md` covers chart motion.
+
+## Step 4 — Make it embeddable and accessible
+
+Give the graphic an accessible name unless it is purely decorative, in which case
+say so explicitly so a screen reader skips it rather than reading coordinates:
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     role="img" aria-labelledby="t">
+  <title id="t">Settings</title>
+  ...
+</svg>
+<!-- decorative instead: aria-hidden="true", and no title -->
+```
+
+Inline SVG when it needs CSS or scripting from the host page; `<img src>` when it
+is a standalone picture that should cache. `web-ch40.md` covers accessibility
+properly, `web-ch08.md` the embedding trade-offs.
+
+## Step 5 — Check it before handing it over
+
+```bash
+python3 ~/.claude/skills/svg-foundry/scripts/check_svg.py out.svg
+python3 ~/.claude/skills/svg-foundry/scripts/check_svg.py out.svg --optimize
+```
+
+This catches exactly the failures described at the top — unresolved `url(#…)`
+references, duplicate ids, malformed XML, a missing `viewBox`, fixed dimensions
+fighting the viewBox, absent accessible name, leftover Inkscape or Illustrator
+metadata, filter counts that will crawl on mobile. It exits non-zero when
+something is actually broken, so it is worth running even on markup you are
+confident about; the quiet failures are the whole reason it exists.
+
+`--optimize` minifies through `svgo` (via `npx` if not installed globally) and
+reports the size saved. Use it when the user asked for optimization or when
+shipping an export that still carries editor cruft.
+
+Fix what it reports before delivering, rather than passing the warnings along.
+
+## Delivery
+
+Write the result to a file and show the path — SVG is something the user opens,
+and a wall of markup in the terminal is hard to judge. Include a short note on
+how to use it: the import line for a component, or the `<img>` tag for a file.
+
+- **`.svg`** — standalone, `xmlns` present, `viewBox` set, `<title>` included.
+- **HTML** — full document with the SVG inline and a `<style>` block; required if
+  CSS animation is part of the result.
+- **React** — props for `size` and `color`, spread the rest: `{...props}`. Use
+  `currentColor` for fills so the icon inherits text color.
+- **Vue** — SFC with `<template>` and `<style scoped>`.
+
+When the graphic is complex, comment the non-obvious paths. A `d` attribute with
+thirty coordinates is unreadable six months later, and a one-line comment saying
+what it draws is the difference between editable and disposable.

@@ -1,0 +1,25 @@
+svg-foundry-plus
+Copyright 2026 saltless-bruh
+
+SKILL.md in this repository is a rewrite derived from the SKILL.md of
+svg-foundry-skill by Zacklinkk (https://github.com/Zacklinkk/svg-foundry-skill),
+licensed under the Apache License, Version 2.0. The workflow structure and the
+chapter-routing idea originate there.
+
+This repository deliberately contains NO files from that project's references/
+directory, and no text from any book.
+
+Those reference chapters are PDF-extracted text from five commercial O'Reilly
+titles:
+
+  SVG Essentials                      J. David Eisenberg, Amelia Bellamy-Royds
+  SVG Text Layout                     Amelia Bellamy-Royds
+  SVG Colors, Patterns & Gradients    Amelia Bellamy-Royds
+  SVG Animations                      Sarah Drasner
+  Using SVG with CSS3 and HTML5       Amelia Bellamy-Royds, Kurt Cagle,
+                                      Dudley Storey
+
+Those books are not Apache-licensed and are not redistributed here. install.sh
+fetches the upstream repository at install time and transforms what is already
+on your machine. If you want that material, buy the books -- they are good, and
+this overlay is only useful because they are.

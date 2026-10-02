@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# never vendor the reference library: it is fetched at install time
+references/*-ch*.md
+references/*-toc.md
