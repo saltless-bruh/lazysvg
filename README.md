@@ -15,8 +15,8 @@ small and why it redistributes nothing. See [NOTICE](NOTICE).
 ## Install
 
 ```bash
-git clone https://github.com/saltless-bruh/svg-foundry-plus.git
-cd svg-foundry-plus
+git clone https://github.com/saltless-bruh/lazysvg.git
+cd lazysvg
 ./install.sh                     # -> ~/.claude/skills/svg-foundry
 ./install.sh /some/other/path    # or anywhere else
 ```
@@ -27,10 +27,13 @@ Needs `git` and `python3`. It refuses to overwrite a non-empty target.
 
 ### The index routed to 58 of 120 chapters
 
-22 substantive files, ~94,000 words, had nothing addressing them — including the
-single largest file in the library (`essentials-ch15`, *Generating SVG*, ~22k
-words, the one most relevant to an agent emitting SVG), plus *Animating SVG*,
-*Adding Interactivity*, and nine of the eleven real *Text Layout* chapters.
+22 substantive files, ~94,000 words, had nothing addressing them — including
+`essentials-ch15`, the largest file in the library at ~22k words. Only ~5k of
+those are *Generating SVG*, the chapter most relevant to an agent emitting SVG;
+the rest are the book's six appendices (XML, stylesheets, programming concepts,
+matrix algebra, fonts, arc conversion), which upstream's split left in the same
+file. Also unaddressed: *Animating SVG*, *Adding Interactivity*, and nine of
+the eleven real *Text Layout* chapters.
 Multiline text, text anchoring and international text — three things models
 reliably get wrong in SVG — were all unaddressed.
 
@@ -66,6 +69,7 @@ Idempotent, and `--check` reports without writing.
 | missing `viewBox` | the graphic will not scale with its container |
 | width/height vs viewBox | only when the **ratio disagrees** and the art gets letterboxed |
 | no accessible name | no `<title>` and not `aria-hidden` |
+| multiline text in one run | SVG collapses newlines — two lines render as one |
 | editor metadata | leftover Inkscape/Illustrator namespaces |
 | filter count | more than two is expensive to composite on mobile |
 

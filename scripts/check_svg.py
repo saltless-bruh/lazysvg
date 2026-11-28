@@ -127,12 +127,28 @@ def check(path: Path) -> dict:
     if has_title and not root.get("role"):
         warn.append('has <title> but no role="img" on <svg>')
 
-    # 7. editor cruft
+    # 7. multiline text. SVG collapses newlines to a space, so "line one\nline two"
+    #    inside one <text> renders as a single line. Indentation around a single
+    #    line is fine; two or more non-blank lines of content in the same text
+    #    run is the mistake. Lines must be positioned <tspan>s or separate <text>s.
+    for el in elements:
+        if localname(el.tag) not in ("text", "tspan"):
+            continue
+        runs = [el.text] + [c.tail for c in el]
+        if any(len([l for l in (r or "").splitlines() if l.strip()]) > 1 for r in runs):
+            snippet = " ".join((el.text or "").split())[:40]
+            warn.append(
+                f'<{localname(el.tag)}> holds several lines of text ("{snippet}…") —'
+                " SVG collapses newlines, so they render as one line; use <tspan"
+                ' x="…" dy="1.2em"> per line or separate <text> elements'
+            )
+
+    # 8. editor cruft
     cruft = sorted({p for p in re.findall(r"<(\w+):", raw) if p.lower() in EDITOR_NS})
     if cruft:
         warn.append(f"editor metadata present ({', '.join(cruft)}:) — strip before shipping")
 
-    # 8. filters are the usual cause of slow SVG on mobile
+    # 9. filters are the usual cause of slow SVG on mobile
     if counts.get("filter", 0) > 2:
         warn.append(f"{counts['filter']} filters — these are expensive to composite")
 

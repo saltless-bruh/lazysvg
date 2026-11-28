@@ -29,12 +29,12 @@ Regenerate with `scripts/build_index.py <references dir>`.
 | `essentials-ch07.md` | 3,626 | CHAPTER 6 Transforming the Coordinate System |
 | `essentials-ch08.md` | 6,407 | CHAPTER 7 Paths |
 | `essentials-ch09.md` | 3,950 | CHAPTER 8 Patterns and Gradients |
-| `essentials-ch10.md` | 6,832 | CHAPTER 9 Text |
+| `essentials-ch10.md` | 6,832 | CHAPTER 9 Text · also contains: CHAPTER 10 Clipping and Masking |
 | `essentials-ch11.md` | 9,161 | CHAPTER 11 Filters |
 | `essentials-ch12.md` | 5,270 | CHAPTER 12 Animating SVG |
 | `essentials-ch13.md` | 6,227 | CHAPTER 13 Adding Interactivity |
 | `essentials-ch14.md` | 8,448 | CHAPTER 14 Using the SVG DOM |
-| `essentials-ch15.md` | 21,976 | CHAPTER 15 Generating SVG |
+| `essentials-ch15.md` | 21,976 | CHAPTER 15 Generating SVG · also contains: APPENDIX A The XML You Need for SVG; APPENDIX B Introduction to Stylesheets; APPENDIX C Programming Concepts; APPENDIX D Matrix Algebra; APPENDIX E Creating Fonts; APPENDIX F Converting Arcs to Different Formats |
 
 Full chapter listing with the book's own numbering: `essentials-toc.md`
 

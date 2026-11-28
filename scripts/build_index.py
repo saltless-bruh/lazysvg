@@ -3,9 +3,9 @@
 
 Upstream's SKILL.md routes to 58 of the 120 chapter files. The rest are not
 missing, just unaddressed -- among them the largest file in the library
-(essentials-ch15, Generating SVG, ~22k words) and nine of the eleven real Text
-Layout chapters. An agent can still grep its way there, but it has no reason to
-look. This writes the index that gives it one.
+(essentials-ch15: Generating SVG, ~5k words, plus appendices A-F, ~17k) and
+nine of the eleven real Text Layout chapters. An agent can still grep its way
+there, but it has no reason to look. This writes the index that gives it one.
 
 The word count per row is the useful signal: upstream interleaves part dividers
 and chapter title pages with the real chapters, and at a few dozen words those
@@ -47,6 +47,27 @@ def title_of(p: Path) -> str:
     # running heads appear twice: "Chapter 2. The Big PictureChapter 2. SVG and the Web"
     t = re.sub(r"(Chapter \d+\. )(.*?)(Chapter \d+\. )", r"\1\2 / ", t)
     return t[:88]
+
+
+# Upstream's split occasionally leaves two book sections in one file, and the
+# second heading is often glued to the end of a footnote line:
+#   "...setting the overflow style property to visible .CHAPTER 10"
+#   "Clipping and Masking"
+# Uppercase only: mixed-case "Chapter 10: ..." is the running page footer in
+# these books and would repeat on every page.
+SECTION = re.compile(r"(CHAPTER \d+|APPENDIX [A-Z])\s*$")
+
+
+def later_sections(p: Path) -> list[str]:
+    """Headings of book sections that start partway through a file."""
+    lines = [l.strip() for l in p.read_text(errors="replace").splitlines()]
+    lines = [l for l in lines if l]  # the name may sit after a blank line
+    found = []
+    for i in range(2, len(lines) - 1):  # lines 0-1 are the file's own title
+        m = SECTION.search(lines[i])
+        if m:
+            found.append(f"{m.group(1)} {lines[i + 1]}")
+    return found
 
 
 def build(refs: Path) -> str:
@@ -93,6 +114,9 @@ def build(refs: Path) -> str:
                 tag = " `title page — skip`"
             else:
                 tag = ""
+            also = later_sections(p)
+            if also:
+                t += " · also contains: " + "; ".join(also)
             out.append(f"| `{p.name}` | {w:,} | {t}{tag} |")
         out += ["", f"Full chapter listing with the book's own numbering: `{topic}-toc.md`", ""]
     return "\n".join(out)

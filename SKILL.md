@@ -36,13 +36,13 @@ These are the chapters worth knowing by name:
 
 | Need | Read |
 |------|------|
-| viewBox, units, coordinate systems | `essentials-ch03.md`, `web-ch21.md` |
-| path commands, curves, arcs | `essentials-ch04.md`, `web-ch16.md` |
-| transforms, nesting, rotation centers | `essentials-ch06.md`, `web-ch27.md` |
+| viewBox, units, coordinate systems | `essentials-ch04.md`, `web-ch21.md` |
+| path commands, curves, arcs | `essentials-ch08.md`, `web-ch16.md` |
+| transforms, nesting, rotation centers | `essentials-ch07.md`, `web-ch27.md` |
 | gradients: linear, radial, units, spread | `colors-ch09.md`–`colors-ch12.md` |
 | patterns and textures | `colors-ch13.md`, `colors-ch14.md` |
 | filters: blur, shadow, color, turbulence | `essentials-ch11.md`, `web-ch37.md` |
-| clipping and masking | `essentials-ch09.md`, `web-ch35.md` |
+| clipping and masking | `essentials-ch10.md`, `web-ch35.md` |
 | strokes, dashes, line joins | `web-ch31.md` |
 | markers and arrowheads | `web-ch33.md` |
 | text basics and styling | `text-ch04.md`, `text-ch05.md` |
@@ -97,10 +97,20 @@ taste, and showing beats describing.
 You already know `<rect>`, `<circle>`, and `M/L/C/Z`. What follows is the part
 that is genuinely easy to get wrong.
 
-**Set `viewBox`, omit fixed `width`/`height`.** `viewBox="0 0 24 24"` defines the
-coordinate space; a hardcoded `width="24"` then caps the rendered size wherever
-it is embedded. Leave sizing to CSS unless the user asked for a fixed size.
-Remember the y-axis points down.
+**Always set `viewBox`; choose `width`/`height` by how the SVG is embedded.**
+`viewBox="0 0 24 24"` defines the coordinate space and is what lets the graphic
+scale. Whether to add fixed dimensions depends on the consumer:
+
+- **Inline in HTML or a component** (icons, UI graphics sized by CSS): omit them,
+  or the hardcoded size fights the stylesheet.
+- **Used through `<img>`, a README, or as a standalone file** (badges, logos,
+  illustrations): include them, at the same aspect ratio as the viewBox. They
+  set the *intrinsic* size; without them an `<img>` falls back to a browser
+  default (often 300×150 or the full container width), and CSS can still
+  override them.
+
+A width/height ratio that disagrees with the viewBox letterboxes the art, so
+keep the two consistent. Remember the y-axis points down.
 
 **Define every paint before you reference it.** A `fill="url(#grad)"` needs its
 `<linearGradient id="grad">` present, inside `<defs>`. This is the most common
@@ -137,6 +147,21 @@ graphic scales — usually what you want for icons and diagram rules.
 has gradients; `grad1` collides. Collisions matter because ids are
 document-global once the SVG is inlined.
 
+**In a component, generate the ids.** A React or Vue icon rendered twice on one
+page emits every `id` twice — the gradient, the clip path, the `<title>` — and
+`url(#x)` then resolves to whichever instance came first. If that instance is
+hidden or unmounted, the others lose their paint. Use `useId()` in React (or a
+per-instance id in Vue) for every id inside the component, and build the
+references from it:
+
+```tsx
+const id = useId();
+const grad = `${id}-fill`;
+// <linearGradient id={grad}> … <path fill={`url(#${grad})`} />
+```
+
+`check_svg.py` sees one file at a time, so it cannot catch this; it is on you.
+
 ## Step 3 — Animate, when asked
 
 Prefer CSS for transforms and opacity — it is GPU-composited and easy to scope.
@@ -148,13 +173,17 @@ attribute or individual gradient stops.
 .spinner { animation: spin 1s linear infinite; transform-origin: center; }
 ```
 
-Set `transform-origin: center`, since SVG elements otherwise rotate about the
-origin of the coordinate system rather than their own middle — a frequent cause
-of a spinner that orbits instead of spinning.
+To rotate or scale an element about its own middle, set **both**
+`transform-box: fill-box` and `transform-origin: center`. On an SVG child
+element, `transform-box` defaults to `view-box`, so `transform-origin: center`
+alone means the centre of the whole canvas. A spinner that fills the canvas
+happens to work anyway; a gear in a corner orbits the middle of the picture
+instead of turning in place. (SMIL's `<animateTransform type="rotate"
+values="0 cx cy; 360 cx cy">` takes the pivot explicitly, so it has no such trap.)
 
-For a draw-on effect, `stroke-dasharray` and `stroke-dashoffset` both need the
-path's real length; `getTotalLength()` gives it exactly, and overestimating is a
-safe fallback since the excess just sits off-screen.
+For a draw-on effect, put `pathLength="1"` on the path. Dash lengths are then
+fractions of the path, so `stroke-dasharray: 1; stroke-dashoffset: 1` animated
+to `0` draws the whole stroke, with no need to measure the path in script.
 
 Honour `prefers-reduced-motion` — animation that cannot be turned off is an
 accessibility problem, not a flourish. `animation-ch07.md` has the UI patterns;
@@ -167,8 +196,8 @@ say so explicitly so a screen reader skips it rather than reading coordinates:
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-     role="img" aria-labelledby="t">
-  <title id="t">Settings</title>
+     role="img" aria-labelledby="settings-title">
+  <title id="settings-title">Settings</title>
   ...
 </svg>
 <!-- decorative instead: aria-hidden="true", and no title -->
@@ -180,15 +209,19 @@ properly, `web-ch08.md` the embedding trade-offs.
 
 ## Step 5 — Check it before handing it over
 
+The checker lives in this skill's own directory — the base directory shown when
+the skill loaded, `~/.claude/skills/svg-foundry` on a default install:
+
 ```bash
-python3 ~/.claude/skills/svg-foundry/scripts/check_svg.py out.svg
-python3 ~/.claude/skills/svg-foundry/scripts/check_svg.py out.svg --optimize
+python3 <skill-dir>/scripts/check_svg.py out.svg
+python3 <skill-dir>/scripts/check_svg.py out.svg --optimize
 ```
 
 This catches exactly the failures described at the top — unresolved `url(#…)`
-references, duplicate ids, malformed XML, a missing `viewBox`, fixed dimensions
-fighting the viewBox, absent accessible name, leftover Inkscape or Illustrator
-metadata, filter counts that will crawl on mobile. It exits non-zero when
+references, duplicate ids, malformed XML, a missing `viewBox`, a width/height
+ratio fighting the viewBox, absent accessible name, multiline text that will
+collapse onto one line, leftover Inkscape or Illustrator metadata, filter
+counts that will crawl on mobile. It exits non-zero when
 something is actually broken, so it is worth running even on markup you are
 confident about; the quiet failures are the whole reason it exists.
 
@@ -204,7 +237,8 @@ Write the result to a file and show the path — SVG is something the user opens
 and a wall of markup in the terminal is hard to judge. Include a short note on
 how to use it: the import line for a component, or the `<img>` tag for a file.
 
-- **`.svg`** — standalone, `xmlns` present, `viewBox` set, `<title>` included.
+- **`.svg`** — standalone, `xmlns` present, `viewBox` set, `width`/`height` at
+  the viewBox ratio, and a `<title>` (or `aria-hidden="true"` if decorative).
 - **HTML** — full document with the SVG inline and a `<style>` block; required if
   CSS animation is part of the result.
 - **React** — props for `size` and `color`, spread the rest: `{...props}`. Use
