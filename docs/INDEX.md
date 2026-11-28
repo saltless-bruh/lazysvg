@@ -103,12 +103,12 @@ Full chapter listing with the book's own numbering: `colors-toc.md`
 |------|-------|---------|
 | `animation-ch01.md` | 4 | SVG Animations `title page — skip` |
 | `animation-ch02.md` | 266 | SVG Animations |
-| `animation-ch03.md` | 3,267 | Chapter 1. Chapter 1: The Anatomy of an SVG |
-| `animation-ch04.md` | 1,230 | Chapter 2. Chapter 2: Animating with CSS |
-| `animation-ch05.md` | 2,294 | Chapter 3. Chapter 3: CSS Animation and Hand-Drawn SVG Sprites |
-| `animation-ch06.md` | 1,654 | Chapter 4. Chapter 4: Creating a Responsive SVG Sprite |
-| `animation-ch07.md` | 3,627 | Chapter 5. Chapter 5: UI/UX Animations with CSS |
-| `animation-ch08.md` | 2,220 | Chapter 6. Chapter 6: Animating Data Visualizations |
+| `animation-ch03.md` | 3,043 | Chapter 1. Chapter 1: The Anatomy of an SVG |
+| `animation-ch04.md` | 1,214 | Chapter 2. Chapter 2: Animating with CSS |
+| `animation-ch05.md` | 2,214 | Chapter 3. Chapter 3: CSS Animation and Hand-Drawn SVG Sprites |
+| `animation-ch06.md` | 1,492 | Chapter 4. Chapter 4: Creating a Responsive SVG Sprite |
+| `animation-ch07.md` | 3,298 | Chapter 5. Chapter 5: UI/UX Animations with CSS |
+| `animation-ch08.md` | 2,123 | Chapter 6. Chapter 6: Animating Data Visualizations |
 
 Full chapter listing with the book's own numbering: `animation-toc.md`
 

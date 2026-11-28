@@ -1,0 +1,14 @@
+{
+  "name": "lazysvg",
+  "description": "lazysvg: an SVG skill for Claude Code with a 120-chapter reference library fetched on first use.",
+  "owner": {
+    "name": "saltless-bruh"
+  },
+  "plugins": [
+    {
+      "name": "lazysvg",
+      "source": "./",
+      "description": "SVG skill backed by a 120-chapter reference library that downloads on first use, with a checker for SVG's silent failures."
+    }
+  ]
+}

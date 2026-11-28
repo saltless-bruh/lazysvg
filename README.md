@@ -13,15 +13,16 @@ chapters had nothing pointing at them, every chapter-index link was dead, and a
 skill advertising "optimize SVG" shipped no tooling. This repository is the
 routing, the tooling, and the repairs — about 600 lines, all original.
 
-It contains **none** of the upstream reference material. `install.sh` fetches
-that at install time and transforms it in place, which is why this repo stays
-small and why it redistributes nothing. See [NOTICE](NOTICE).
+It contains **none** of the upstream reference material. The skill fetches the
+library the first time it is used, at a pinned upstream commit checked against
+a content hash, and transforms it on your machine. That is why this repo stays
+small and redistributes nothing. See [NOTICE](NOTICE).
 
 ## What it makes
 
 Everything on this page is a single hand-written SVG file produced by an agent
 using this skill. There are no raster images, JavaScript, or external fonts.
-Every file passes `scripts/check_svg.py`, apart from the deliberately broken
+Every file passes the skill's `check_svg.py`, apart from the deliberately broken
 "before" input in the repair example. The animations run straight from the
 `<img>` tag.
 
@@ -29,13 +30,14 @@ Every file passes `scripts/check_svg.py`, apart from the deliberately broken
 
 Four pieces commissioned for this README, each chosen to exercise the parts of
 SVG that are easy to get quietly wrong. Each is one agent run, checked by
-rendering in headless Chrome. The pipeline diagram had one fix after review:
-its moving dots now stay hidden until their animation starts, instead of
-waiting in the top-left corner.
+rendering in headless Chrome. The pipeline diagram had two hand edits after
+review. Its moving dots now stay hidden until their animation starts, instead
+of waiting in the top-left corner. Its labels were also updated when
+installation moved to first-use setup.
 
 <p align="center">
   <img src="docs/showcase/pipeline.svg" width="760" height="360"
-       alt="Animated diagram of this project: the upstream repo is cloned by install.sh, repaired and indexed into ~/.claude/skills/svg-foundry; an agent then reads INDEX.md, writes out.svg, and check_svg.py validates it, looping back to fix and recheck">
+       alt="Animated diagram of this project: on first use, setup_library.py fetches the upstream library at a pinned commit, repairs its links, builds INDEX.md and strips stylesheet residue into a cached reference library; an agent then reads INDEX.md, writes out.svg, and check_svg.py validates it, looping back to fix and recheck">
 </p>
 
 **This repo's own pipeline.** Cubic-Bézier connectors with
@@ -81,6 +83,25 @@ The Arabic and Japanese text use the viewer's installed fonts, as all text in an
 
 ## Install
 
+**Claude Code plugin** (recommended). Run these inside Claude Code:
+
+```
+/plugin marketplace add saltless-bruh/lazysvg
+/plugin install lazysvg@lazysvg
+```
+
+On Claude Code 2.1.275 or later, one line does both:
+`/plugin install lazysvg --marketplace saltless-bruh/lazysvg`. The skill then
+appears as `/lazysvg:svg-foundry`.
+
+**skills CLI** works with Claude Code and other agents that read `SKILL.md`:
+
+```bash
+npx skills add saltless-bruh/lazysvg -g    # -g: for every project, not just this one
+```
+
+**Manual**, if you'd rather have the library downloaded up front:
+
 ```bash
 git clone https://github.com/saltless-bruh/lazysvg.git
 cd lazysvg
@@ -88,9 +109,34 @@ cd lazysvg
 ./install.sh /some/other/path    # or anywhere else
 ```
 
-Needs `git` and `python3`. It refuses to overwrite a non-empty target.
+With the plugin or the CLI, the **reference library downloads the first time the
+skill needs it**: under 1 MB to download (3 MB unpacked), a few seconds, then
+cached. Plugins keep it in the plugin's data directory, so it survives updates.
+Everything else keeps it next to the skill. The download is upstream's `references/` at a pinned commit,
+checked against a content hash before anything is unpacked into place, with
+upstream's licence alongside. It needs `python3` and network access once; `git`
+is not required. If it can't download, the skill still works from `SKILL.md`
+alone and says so.
+
+Already installed with an older `install.sh`? That copy keeps working as it is.
+
+### Updating
+
+None of these update on their own. Claude Code leaves auto-update off for
+third-party marketplaces like this one, so pull in fixes yourself:
+
+| Installed with | Update with |
+|---|---|
+| plugin | `claude plugin marketplace update lazysvg`, then `claude plugin update lazysvg@lazysvg`, then restart Claude Code |
+| skills CLI | `npx skills update svg-foundry -g` |
+| `install.sh` | `git pull`, move the old install aside, then `./install.sh` again |
+
+The library rebuilds itself after an update only when the pinned upstream
+commit or the cleanup steps changed. Otherwise the cached copy is kept.
 
 ## What it changes
+
+The scripts named below live in [`skills/svg-foundry/scripts/`](skills/svg-foundry/scripts/).
 
 ### The index routed to 58 of 120 chapters
 
@@ -104,11 +150,12 @@ the eleven real *Text Layout* chapters.
 Multiline text, text anchoring and international text — three things models
 reliably get wrong in SVG — were all unaddressed.
 
-`scripts/build_index.py` generates `references/INDEX.md`, a complete map with
+`build_index.py` generates `INDEX.md` in the library, a complete map with
 real titles and word counts. Word count is the useful signal: upstream
 interleaves part dividers and chapter title pages with the real chapters, and at
 a few dozen words those are a wasted read. They are marked rather than hidden,
-so the numbering still matches the books.
+so the numbering still matches the books. A copy is published at
+[docs/INDEX.md](docs/INDEX.md).
 
 Counting carefully matters here. A naive diff suggests 62 unrouted files, but in
 the `web` topic the odd-numbered files are 4 KB title pages — upstream selecting
@@ -121,12 +168,21 @@ The six `*-toc.md` files link to the filenames chapters had *before* packaging
 renamed them — `ch05-Chapter-1.-Graphics-from-Vectors….md` where the installed
 file is `web-ch05.md`. An agent following any link got a missing file.
 
-`scripts/repair_toc_links.py` rebuilds every target from the chapter number.
+`repair_toc_links.py` rebuilds every target from the chapter number.
 Idempotent, and `--check` reports without writing.
+
+### Stylesheet residue in six animation chapters
+
+112 lines like `p.p1 {margin: 0.0px …; font: 18.0px Times}` and
+`span.s1 {font-kerning: none}` are left over from the export that produced the
+animation book's text. They aren't part of any example, but they look like CSS,
+which is exactly what an agent reading an animation chapter is looking for.
+`clean_chapters.py` removes them. It only matches whole lines of that exact
+shape, so real CSS in code samples is never touched.
 
 ### No validation tooling
 
-`scripts/check_svg.py` catches the ways SVG fails without raising an error:
+`check_svg.py` catches the ways SVG fails without raising an error:
 
 | Check | Why it bites |
 |---|---|
@@ -163,10 +219,9 @@ anything. I shipped the naive version first and an eval caught it.
   elements — rather than restating that `<circle>` takes a centre and a radius.
 - **Closes the loop**: a verification step that runs the checker before delivery.
 
-216 lines, down from 325.
+266 lines, against upstream's 325.
 
-Also removes `references/essentials-full-text.md`, which upstream ships as a
-0-byte file.
+Also drops `essentials-full-text.md`, which upstream ships as a 0-byte file.
 
 ## Honest limits
 
@@ -189,8 +244,19 @@ generation) and more than one run per cell.
 ## Upstream
 
 Worth reporting there, and not fixed by this overlay since it only patches
-installs: the 118 dead toc links and the 0-byte reference file both originate
-upstream.
+installs: the 118 dead toc links, the 0-byte reference file and the stylesheet
+residue all originate upstream.
+
+## Releasing
+
+- **Ship a change to plugin users:** bump `version` in
+  `.claude-plugin/plugin.json`. `claude plugin update` compares versions, so a
+  commit without a bump is invisible to installed copies.
+- **Move the upstream pin:** review upstream's diff, then update `PIN` in
+  `setup_library.py` and set `CONTENT_SHA256` to the output of
+  `setup_library.py --print-content-hash <upstream>/references`.
+- **Change a cleanup step:** bump `PIPELINE_VERSION`, so existing libraries
+  rebuild once.
 
 ## Licence
 

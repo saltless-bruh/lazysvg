@@ -19,7 +19,7 @@ titles:
   Using SVG with CSS3 and HTML5       Amelia Bellamy-Royds, Kurt Cagle,
                                       Dudley Storey
 
-Those books are not Apache-licensed and are not redistributed here. install.sh
-fetches the upstream repository at install time and transforms what is already
-on your machine. If you want that material, buy the books -- they are good, and
+Those books are not Apache-licensed and are not redistributed here. The skill's
+setup_library.py downloads upstream's references at a pinned commit, on the
+user's own machine and on first use, and transforms them there. If you want that material, buy the books -- they are good, and
 this overlay is only useful because they are.

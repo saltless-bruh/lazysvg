@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build references/INDEX.md: a complete map of every chapter in an install.
+"""Build INDEX.md: a complete map of every chapter in the reference library.
 
 Upstream's SKILL.md routes to 58 of the 120 chapter files. The rest are not
 missing, just unaddressed -- among them the largest file in the library

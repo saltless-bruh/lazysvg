@@ -19,15 +19,31 @@ the user sees them.
 request ──▶ infer intent ──▶ build ──▶ check_svg.py ──▶ deliver
                  │                          │
                  ▼                          ▼
-          references/INDEX.md        refs resolve? ids unique?
+          <library>/INDEX.md         refs resolve? ids unique?
           (120 chapters, load         scalable? accessible?
            only what you need)
 ```
 
 ## The reference library is the point — use it
 
-`references/` holds 120 chapters from five SVG books, about 400,000 words. It is
-there so you can answer precisely instead of approximating. Load a chapter when
+The library holds 120 chapters from five SVG books, about 400,000 words. It is
+there so you can answer precisely instead of approximating.
+
+**It is not bundled with the skill.** It downloads once, the first time you
+need it (under 1 MB, a few seconds), and is instant after that. Before reading
+your first chapter, run:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/setup_library.py" --plugin-data "${CLAUDE_PLUGIN_DATA}"
+```
+
+The last line it prints is `LIBRARY=<path>`. Every chapter named below is a
+file in that directory, and `INDEX.md` there maps all of them. If the
+placeholders in that command came through unfilled (empty, or still showing
+`${…}`), substitute the base directory this skill was loaded from for
+`${CLAUDE_SKILL_DIR}` and drop the `--plugin-data` argument. If the download
+fails, for example offline, tell the user and carry on from this file. A
+missing library should not block the task. Load a chapter when
 the task turns on a detail you would otherwise guess at — how `gradientUnits`
 changes coordinate meaning, how `preserveAspectRatio` actually crops, why
 multiline text needs `<tspan>` rather than `\n`.
@@ -63,7 +79,7 @@ These are the chapters worth knowing by name:
 | performance and best practices | `web-ch47.md`, `web-ch46.md` |
 | color keyword / attribute lookup | `colors-ch18.md`, `colors-ch19.md` |
 
-**`references/INDEX.md` lists all 120 chapters** with real titles and word counts.
+**`INDEX.md` in the library lists all 120 chapters** with real titles and word counts.
 Go there when the table above does not cover the need. Word count is the signal
 worth trusting: entries under ~200 words are part dividers with no body, and book
 indexes are marked — loading those wastes a read for nothing.
@@ -209,12 +225,12 @@ properly, `web-ch08.md` the embedding trade-offs.
 
 ## Step 5 — Check it before handing it over
 
-The checker lives in this skill's own directory — the base directory shown when
-the skill loaded, `~/.claude/skills/svg-foundry` on a default install:
+The checker ships with the skill (same placeholder rule as the library setup
+above):
 
 ```bash
-python3 <skill-dir>/scripts/check_svg.py out.svg
-python3 <skill-dir>/scripts/check_svg.py out.svg --optimize
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_svg.py" out.svg
+python3 "${CLAUDE_SKILL_DIR}/scripts/check_svg.py" out.svg --optimize
 ```
 
 This catches exactly the failures described at the top — unresolved `url(#…)`

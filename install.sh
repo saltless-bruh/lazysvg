@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Install svg-foundry with this overlay applied.
+# Manual install: copy the skill, then fetch its reference library.
 #
-# Upstream carries the reference library; this repo carries the routing, the
-# checker, and two repairs. Keeping them apart means the overlay never
-# redistributes the upstream material -- it is fetched at install time and
-# transformed in place.
+# Most people want one of the other routes, which need no clone:
+#   Claude Code plugin:  /plugin marketplace add saltless-bruh/lazysvg
+#                        /plugin install lazysvg@lazysvg
+#   skills CLI:          npx skills add saltless-bruh/lazysvg -g
+# With those, the library downloads the first time the skill is used. This
+# script does the same download up front.
+#
+# The library is never stored in this repo: setup_library.py fetches upstream's
+# chapters at a pinned commit, verifies them, and transforms them in place.
 set -euo pipefail
 
-UPSTREAM="${SVG_FOUNDRY_UPSTREAM:-https://github.com/Zacklinkk/svg-foundry-skill.git}"
 TARGET="${1:-$HOME/.claude/skills/svg-foundry}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL="$HERE/skills/svg-foundry"
 
-for dep in git python3; do
-  command -v "$dep" >/dev/null || { echo "error: $dep is required" >&2; exit 1; }
-done
+command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1; }
 
 if [ -e "$TARGET" ] && [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
   echo "error: $TARGET already exists and is not empty." >&2
@@ -21,37 +24,17 @@ if [ -e "$TARGET" ] && [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
   exit 1
 fi
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+echo "==> installing the skill to $TARGET"
+mkdir -p "$TARGET"
+cp "$SKILL/SKILL.md" "$TARGET/"
+cp -r "$SKILL/scripts" "$TARGET/"
+rm -rf "$TARGET/scripts/__pycache__"
 
-echo "==> fetching upstream reference library"
-git clone --depth 1 --quiet "$UPSTREAM" "$TMP/upstream"
-
-echo "==> installing to $TARGET"
-mkdir -p "$TARGET/references" "$TARGET/scripts"
-cp -r "$TMP/upstream/references/." "$TARGET/references/"
-for extra in LICENSE assets; do
-  [ -e "$TMP/upstream/$extra" ] && cp -r "$TMP/upstream/$extra" "$TARGET/" || true
-done
-
-# upstream ships this as a 0-byte file; it is not a reference, just a dead name
-rm -f "$TARGET/references/essentials-full-text.md"
-
-echo "==> applying overlay"
-cp "$HERE/SKILL.md" "$TARGET/SKILL.md"
-cp "$HERE/scripts/check_svg.py" "$TARGET/scripts/check_svg.py"
-chmod +x "$TARGET/scripts/check_svg.py"
-
-echo "==> repairing chapter-index links"
-python3 "$HERE/scripts/repair_toc_links.py" "$TARGET/references"
-
-echo "==> building the complete reference index"
-python3 "$HERE/scripts/build_index.py" "$TARGET/references"
+echo "==> preparing the reference library"
+python3 "$TARGET/scripts/setup_library.py" --dest "$TARGET/references"
 
 cat <<EOF
 
-Installed. $(find "$TARGET/references" -name '*-ch*.md' | wc -l) chapters, overlay applied.
-
-Check it works:
-  python3 $TARGET/scripts/check_svg.py $TARGET/assets/banner.svg
+Installed. Check it works:
+  python3 $TARGET/scripts/check_svg.py --help
 EOF
