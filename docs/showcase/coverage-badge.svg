@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="99" height="20" viewBox="0 0 99 20" role="img" aria-labelledby="cov-title">
+  <title id="cov-title">coverage: 94%</title>
+  <defs>
+    <linearGradient id="covShine" x2="0" y2="1">
+      <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+    <clipPath id="covRound"><rect width="99" height="20" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#covRound)">
+    <rect width="62" height="20" fill="#555"/>
+    <rect x="62" width="37" height="20" fill="#4c1"/>
+    <rect width="99" height="20" fill="url(#covShine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" aria-hidden="true">
+    <text x="31" y="15" fill="#010101" fill-opacity=".3">coverage</text>
+    <text x="31" y="14">coverage</text>
+    <text x="80.5" y="15" fill="#010101" fill-opacity=".3">94%</text>
+    <text x="80.5" y="14">94%</text>
+  </g>
+</svg>

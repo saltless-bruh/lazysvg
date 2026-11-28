@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="pp-title">
+  <title id="pp-title">Play and pause icon, animating between the two</title>
+  <!-- Two subpaths (left/right half). Each is M L L L Z with 4 points so SMIL can interpolate d.
+       Play: triangle split down the middle (right half is a small wedge forming the tip).
+       Pause: two bars. Holds at each end via repeated keyTimes values. -->
+  <path fill="#111827" d="M7 4L13.5 8L13.5 16L7 20ZM13.5 8L20 12L20 12L13.5 16Z">
+    <animate attributeName="d" dur="3s" repeatCount="indefinite"
+      calcMode="spline"
+      keyTimes="0;0.35;0.5;0.85;1"
+      keySplines="0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1"
+      values="M7 4L13.5 8L13.5 16L7 20ZM13.5 8L20 12L20 12L13.5 16Z;
+              M7 4L13.5 8L13.5 16L7 20ZM13.5 8L20 12L20 12L13.5 16Z;
+              M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z;
+              M6 5L10 5L10 19L6 19ZM14 5L18 5L18 19L14 19Z;
+              M7 4L13.5 8L13.5 16L7 20ZM13.5 8L20 12L20 12L13.5 16Z"/>
+  </path>
+</svg>

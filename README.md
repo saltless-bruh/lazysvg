@@ -1,4 +1,9 @@
-# svg-foundry-plus
+# lazysvg
+
+<p align="center">
+  <img src="docs/showcase/night.svg" width="800" height="300"
+       alt="Night landscape: layered mountain ridges under a starry indigo sky, a crescent moon, and its rippled reflection in a lake">
+</p>
 
 An overlay for [svg-foundry-skill](https://github.com/Zacklinkk/svg-foundry-skill),
 an Agent Skill that puts a 120-chapter SVG reference library behind an agent.
@@ -11,6 +16,68 @@ routing, the tooling, and the repairs — about 600 lines, all original.
 It contains **none** of the upstream reference material. `install.sh` fetches
 that at install time and transforms it in place, which is why this repo stays
 small and why it redistributes nothing. See [NOTICE](NOTICE).
+
+## What it makes
+
+Everything on this page is a single hand-written SVG file produced by an agent
+using this skill. There are no raster images, JavaScript, or external fonts.
+Every file passes `scripts/check_svg.py`, apart from the deliberately broken
+"before" input in the repair example. The animations run straight from the
+`<img>` tag.
+
+### Showcase pieces
+
+Four pieces commissioned for this README, each chosen to exercise the parts of
+SVG that are easy to get quietly wrong. Each is one agent run, checked by
+rendering in headless Chrome. The pipeline diagram had one fix after review:
+its moving dots now stay hidden until their animation starts, instead of
+waiting in the top-left corner.
+
+<p align="center">
+  <img src="docs/showcase/pipeline.svg" width="760" height="360"
+       alt="Animated diagram of this project: the upstream repo is cloned by install.sh, repaired and indexed into ~/.claude/skills/svg-foundry; an agent then reads INDEX.md, writes out.svg, and check_svg.py validates it, looping back to fix and recheck">
+</p>
+
+**This repo's own pipeline.** Cubic-Bézier connectors with
+`orient="auto-start-reverse"` arrowheads on the two-way edge. Dots travel along
+the real connector paths through SMIL `<animateMotion>` + `<mpath>`, and the
+feedback loop has marching-ants dashes. With reduced motion, the dots hide and
+the diagram stays complete.
+
+<table>
+<tr>
+<td width="62%"><img src="docs/showcase/chart-card.svg" width="640" height="320" alt="Dark analytics card: Weekly active users 48.2k, up 12.4%, with a smooth 12-week line chart and gradient area fill"></td>
+<td><img src="docs/showcase/seal.svg" width="360" height="360" alt="Brass engraved seal reading LAZYSVG · VECTOR FOUNDRY · 120 CHAPTERS around a pen nib"></td>
+</tr>
+<tr>
+<td><b>Analytics card.</b> A monotone cubic line that cannot overshoot its data. It draws itself in using <code>pathLength="1"</code>, the gradient area fades in after it, and the latest point pulses. The final frame is the static default, so reduced motion and non-animating renderers still get the whole chart.</td>
+<td><b>Engraved seal.</b> Ring text on a <code>&lt;textPath&gt;</code>, closed exactly with <code>textLength</code>, and an upright bottom arc. The bevel uses <code>feSpecularLighting</code> and the grain uses <code>feTurbulence</code>. The ring turns in place with <code>transform-box: fill-box</code>.</td>
+</tr>
+</table>
+
+**Night landscape** (top of page): a six-stop sky gradient, and two star
+`<pattern>`s with their own `patternTransform`s, faded toward the horizon by a
+gradient mask. The crescent moon is cut out with a `<mask>` (not painted over
+in sky colour) and given a blurred glow. Four ridges get lighter with distance,
+and the lake reflection is a mirrored `<use>` run through
+`feTurbulence` + `feDisplacementMap`.
+
+### Everyday requests
+
+Unedited outputs from the skill's test runs. Each task hides a trap that is
+easy to miss.
+
+| Output | Request, and the trap it avoids |
+|:---:|---|
+| <img src="docs/showcase/gear-header.svg" width="300" height="90" alt="Navy header bar reading Lumen with a white settings gear on the right"> | **Dashboard header, gear rotating on the right.** `transform-origin: center` alone spins an SVG child around the *canvas* centre. Adding `transform-box: fill-box` turns the gear in place. |
+| <img src="docs/showcase/coverage-badge.svg" alt="coverage 94% badge"> | **README coverage badge.** `width`/`height` kept at the viewBox ratio, so `<img>` gets an intrinsic size instead of a browser fallback |
+| <img src="docs/showcase/multiline-badge.svg" width="220" alt="Badge with three stacked lines: custom_GH_Profile, v0.3.0 - MIT, built with claude code"> | **Three-line status badge.** SVG collapses newlines, so each line is its own positioned element |
+| <img src="docs/showcase/trilingual-sign.svg" width="300" height="100" alt="Cream sign: Fresh Bakery on the left, Arabic مخبز طازج on the right, Japanese 焼きたてパン centred below"> | **Kiosk sign in English, Arabic and Japanese.** `direction="rtl"` would flip what `text-anchor="end"` means, so the Arabic is anchored without it, tagged `lang="ar"`, and set in a font stack with Arabic and CJK fallbacks |
+| <img src="docs/showcase/play-pause-morph.svg" width="48" height="48" alt="Play icon that morphs into pause"> | **Play ↔ pause icon that works inside `<img>`.** SMIL morph on `d`. Every keyframe has the same command structure, so the shapes actually interpolate instead of snapping. |
+| <img src="docs/showcase/repair-before.svg" width="48" height="48" alt="Broken alert icon: empty outline"> → <img src="docs/showcase/repair-after.svg" width="48" height="48" alt="Fixed alert icon: filled orange triangle with exclamation mark"> | **"This alert icon renders blank, fix it."** The input referenced an undefined gradient and reused one `id` for a gradient and a clip path. Both are silent failures, both are caught by `check_svg.py`, and both are fixed. |
+
+The Arabic and Japanese text use the viewer's installed fonts, as all text in an
+`<img>`-embedded SVG does.
 
 ## Install
 

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300" viewBox="0 0 800 300" role="img" aria-labelledby="nightTitle nightDesc">
+  <title id="nightTitle">Moonlit mountain lake at night</title>
+  <desc id="nightDesc">A crescent moon and a field of stars over four layered mountain ridges fading into a warm horizon glow, with low mist drifting past and the ridges and moon rippling in the still lake below.</desc>
+  <defs>
+    <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#070a24"/><stop offset=".3" stop-color="#141a4f"/><stop offset=".58" stop-color="#3a2f7a"/><stop offset=".8" stop-color="#9a4a86"/><stop offset=".93" stop-color="#e8806a"/><stop offset="1" stop-color="#ffb877"/>
+    </linearGradient>
+    <pattern id="starsFine" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(17) scale(1.15)"><circle cx="10.1" cy="52.8" r="0.35" fill="#dfe6ff" opacity="0.51"/><circle cx="47.7" cy="30.3" r="0.70" fill="#fff" opacity="0.50"/><circle cx="3.7" cy="52.1" r="0.70" fill="#ffe9d0" opacity="0.87"/><circle cx="2.1" cy="28.7" r="0.45" fill="#ffe9d0" opacity="0.97"/><circle cx="56.1" cy="3.8" r="0.35" fill="#ffe9d0" opacity="0.75"/><circle cx="58.3" cy="24.9" r="0.45" fill="#dfe6ff" opacity="0.85"/><circle cx="33.7" cy="47.8" r="0.70" fill="#ffe9d0" opacity="0.58"/><circle cx="15.9" cy="15.1" r="0.70" fill="#dfe6ff" opacity="0.96"/><circle cx="27.0" cy="57.0" r="0.35" fill="#fff" opacity="0.80"/></pattern>
+    <pattern id="starsSparse" x="23" y="11" width="97" height="97" patternUnits="userSpaceOnUse" patternTransform="rotate(-9) skewX(6)"><circle cx="90.9" cy="90.1" r="0.35" fill="#fff" opacity="0.50"/><circle cx="79.7" cy="70.4" r="0.55" fill="#dfe6ff" opacity="0.78"/><circle cx="58.4" cy="56.1" r="0.45" fill="#dfe6ff" opacity="0.80"/><circle cx="76.7" cy="82.0" r="0.90" fill="#dfe6ff" opacity="0.75"/><circle cx="43.4" cy="26.9" r="0.35" fill="#fff" opacity="0.65"/><circle cx="88.7" cy="86.4" r="0.70" fill="#ffe9d0" opacity="0.54"/><circle cx="18.5" cy="23.4" r="0.45" fill="#dfe6ff" opacity="0.55"/><circle cx="49.4" cy="35.5" r="0.90" fill="#ffe9d0" opacity="0.76"/></pattern>
+    <linearGradient id="starFadeGradient" x1="0" y1="0" x2="0" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".85"/><stop offset=".78" stop-color="#555"/><stop offset=".95" stop-color="#000"/>
+    </linearGradient>
+    <mask id="starFadeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="168"><rect width="800" height="168" fill="url(#starFadeGradient)"/></mask>
+    <radialGradient id="starHalo"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>
+
+    <mask id="crescentMask" maskUnits="userSpaceOnUse" x="570" y="6" width="80" height="80">
+      <rect x="570" y="6" width="80" height="80" fill="#000"/>
+      <circle cx="610" cy="46" r="24" fill="#fff"/>
+      <circle cx="621" cy="39" r="21" fill="#000"/>
+    </mask>
+    <radialGradient id="moonSurface" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#f1deb4"/></radialGradient>
+    <filter id="moonGlowBlur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <radialGradient id="moonHalo"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".5"/><stop offset=".5" stop-color="#ffd9a0" stop-opacity=".14"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+
+    <linearGradient id="ridgeFarGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a47ab0"/><stop offset="1" stop-color="#f6b08a"/></linearGradient>
+    <linearGradient id="ridgeMidFarGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f3f86"/><stop offset="1" stop-color="#b8688a"/></linearGradient>
+    <linearGradient id="ridgeMidNearGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2561"/><stop offset="1" stop-color="#6c4a86"/></linearGradient>
+    <linearGradient id="ridgeNearGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1238"/><stop offset="1" stop-color="#2a2458"/></linearGradient>
+
+    <g id="skyline">
+      <ellipse cx="610" cy="46" rx="95" ry="95" fill="url(#moonHalo)"/>
+      <circle cx="610" cy="46" r="26" fill="#ffe3a8" opacity=".7" filter="url(#moonGlowBlur)" mask="url(#crescentMask)"/>
+      <rect x="570" y="6" width="80" height="80" fill="url(#moonSurface)" mask="url(#crescentMask)"/>
+      <path d="M-10 168 L-10 102 Q25 104 38 101 Q50 99 62 102 Q75 106 88 107 Q100 108 112 111 Q125 114 138 115 Q150 115 162 119 Q175 122 188 128 Q200 133 212 128 Q225 123 238 122 Q250 121 262 126 Q275 131 288 130 Q300 129 312 123 Q325 117 338 114 Q350 112 362 112 Q375 112 388 107 Q400 102 412 101 Q425 101 438 97 Q450 94 462 89 Q475 84 488 84 Q500 83 512 83 Q525 82 538 87 Q550 92 562 92 Q575 91 588 92 Q600 94 612 92 Q625 90 638 80 Q650 71 662 68 Q675 66 688 64 Q700 63 712 66 Q725 69 738 73 Q750 77 762 76 Q775 74 788 71 L810 67 L810 168 Z" fill="url(#ridgeFarGradient)" opacity=".95"/>
+      <path d="M-10 168 L-10 105 Q12 102 18 104 Q25 106 31 104 Q37 102 44 100 Q50 97 56 95 Q62 93 68 94 Q75 95 81 93 Q87 91 94 90 Q100 90 106 92 Q112 95 118 95 Q125 96 131 97 Q137 98 144 101 Q150 104 156 102 Q162 101 168 102 Q175 104 181 105 Q187 107 194 108 Q200 110 206 110 Q212 111 218 112 Q225 113 231 113 Q237 113 244 112 Q250 110 256 107 Q262 105 268 104 Q275 103 281 104 Q287 105 294 106 Q300 106 306 102 Q312 99 318 99 Q325 98 331 96 Q337 94 344 94 Q350 93 356 89 Q362 84 368 81 Q375 78 381 78 Q387 77 394 74 Q400 71 406 71 Q412 71 418 72 Q425 73 431 76 Q437 80 444 83 Q450 86 456 84 Q462 82 468 81 Q475 80 481 83 Q487 86 494 86 Q500 85 506 82 Q512 79 518 79 Q525 79 531 77 Q537 75 544 73 Q550 70 556 71 Q562 71 568 74 Q575 76 581 73 Q587 70 594 71 Q600 72 606 69 Q612 66 618 67 Q625 67 631 69 Q637 71 644 73 Q650 75 656 76 Q662 77 668 79 Q675 81 681 79 Q687 77 694 77 Q700 76 706 77 Q712 79 718 80 Q725 80 731 83 Q737 85 744 90 Q750 96 756 99 Q762 103 768 104 Q775 104 781 103 Q787 103 794 106 L810 109 L810 168 Z" fill="url(#ridgeMidFarGradient)"/>
+      <path d="M-10 168 L-10 109 Q12 107 18 108 Q25 109 31 108 Q37 107 44 107 Q50 108 56 107 Q62 107 68 108 Q75 108 81 109 Q87 109 94 109 Q100 110 106 108 Q112 106 118 104 Q125 101 131 101 Q137 100 144 100 Q150 100 156 101 Q162 103 168 103 Q175 103 181 103 Q187 103 194 104 Q200 105 206 107 Q212 108 218 109 Q225 110 231 111 Q237 112 244 112 Q250 112 256 113 Q262 113 268 115 Q275 116 281 115 Q287 115 294 113 Q300 111 306 113 Q312 115 318 116 Q325 118 331 119 Q337 119 344 121 Q350 123 356 124 Q362 125 368 127 Q375 128 381 131 Q387 135 394 137 Q400 140 406 138 Q412 136 418 136 Q425 136 431 136 Q437 136 444 138 Q450 139 456 138 Q462 137 468 138 Q475 138 481 136 Q487 134 494 133 Q500 133 506 130 Q512 127 518 126 Q525 124 531 124 Q537 125 544 124 Q550 124 556 125 Q562 126 568 127 Q575 129 581 129 Q587 128 594 128 Q600 128 606 128 Q612 127 618 126 Q625 125 631 123 Q637 120 644 119 Q650 117 656 117 Q662 116 668 114 Q675 111 681 112 Q687 113 694 113 Q700 112 706 112 Q712 112 718 112 Q725 112 731 114 Q737 116 744 116 Q750 115 756 116 Q762 116 768 114 Q775 113 781 111 Q787 109 794 108 L810 108 L810 168 Z" fill="url(#ridgeMidNearGradient)"/>
+      <path d="M-10 168 L-10 157 Q12 156 18 155 Q25 155 31 154 Q37 154 44 154 Q50 154 56 154 Q62 154 68 155 Q75 155 81 154 Q87 154 94 154 Q100 154 106 154 Q112 155 118 155 Q125 155 131 156 Q137 156 144 156 Q150 156 156 156 Q162 156 168 156 Q175 156 181 157 Q187 157 194 157 Q200 158 206 157 Q212 157 218 156 Q225 156 231 156 Q237 156 244 155 Q250 155 256 154 Q262 154 268 154 Q275 154 281 154 Q287 154 294 154 Q300 154 306 155 Q312 155 318 155 Q325 155 331 155 Q337 154 344 154 Q350 154 356 154 Q362 153 368 153 Q375 153 381 153 Q387 153 394 153 Q400 153 406 153 Q412 153 418 153 Q425 153 431 153 Q437 154 444 154 Q450 153 456 153 Q462 153 468 153 Q475 153 481 153 Q487 152 494 152 Q500 151 506 151 Q512 150 518 149 Q525 149 531 148 Q537 148 544 148 Q550 148 556 148 Q562 147 568 147 Q575 147 581 147 Q587 147 594 147 Q600 146 606 148 Q612 149 618 149 Q625 150 631 151 Q637 151 644 152 Q650 152 656 152 Q662 153 668 153 Q675 153 681 153 Q687 154 694 154 Q700 154 706 154 Q712 154 718 154 Q725 154 731 155 Q737 155 744 155 Q750 156 756 156 Q762 156 768 156 Q775 156 781 155 Q787 155 794 155 L810 155 L810 168 Z" fill="url(#ridgeNearGradient)"/>
+    </g>
+
+    <linearGradient id="lakeGradient" x1="0" y1="168" x2="0" y2="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c0708a"/><stop offset=".25" stop-color="#3d2f76"/><stop offset="1" stop-color="#070a24"/></linearGradient>
+    <linearGradient id="reflectFadeGradient" x1="0" y1="168" x2="0" y2="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".7" stop-color="#888"/><stop offset="1" stop-color="#222"/></linearGradient>
+    <mask id="reflectFadeMask" maskUnits="userSpaceOnUse" x="0" y="168" width="800" height="132"><rect x="0" y="168" width="800" height="132" fill="url(#reflectFadeGradient)"/></mask>
+    <filter id="rippleFilter" filterUnits="userSpaceOnUse" x="0" y="168" width="800" height="132" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.22" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="glitterGradient" x1="0" x2="1"><stop offset="0" stop-color="#ffe3a8" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe3a8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mistGradient"><stop offset="0" stop-color="#f3c6c0" stop-opacity=".42"/><stop offset=".6" stop-color="#d9a0b8" stop-opacity=".14"/><stop offset="1" stop-color="#d9a0b8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="horizonGlow"><stop offset="0" stop-color="#ffb877" stop-opacity=".75"/><stop offset=".5" stop-color="#e8806a" stop-opacity=".3"/><stop offset="1" stop-color="#e8806a" stop-opacity="0"/></radialGradient>
+    <clipPath id="skyClip"><rect width="800" height="168"/></clipPath>
+    <clipPath id="lakeClip"><rect y="168" width="800" height="132"/></clipPath>
+    <linearGradient id="vignetteGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+
+    <style>
+      .tw{animation:twinkle 5s ease-in-out infinite}
+      .t1{animation-duration:3.7s} .t2{animation-duration:6.1s} .t3{animation-duration:4.4s}
+      @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.15}}
+      .mist{animation:drift 70s linear infinite}
+      .mist.slow{animation-duration:110s;animation-direction:reverse}
+      @keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(0)}}
+      @media (prefers-reduced-motion:reduce){.tw,.mist{animation:none}}
+    </style>
+  </defs>
+
+  <rect width="800" height="168" fill="url(#skyGradient)"/>
+  <g id="starfield" mask="url(#starFadeMask)">
+    <rect width="800" height="168" fill="url(#starsFine)"/>
+    <rect width="800" height="168" fill="url(#starsSparse)" opacity=".8"/>
+    <g id="twinklingStars">
+    <g class="tw t0" style="animation-delay:0.00s"><circle cx="60" cy="34" r="4.4" fill="url(#starHalo)"/><circle cx="60" cy="34" r="1.7" fill="#fff"/></g>
+    <path d="M51.5 34H68.5M60 25.5V42.5" stroke="#fff" stroke-width=".5" opacity=".6" class="tw t0" style="animation-delay:0.00s"/>
+    <g class="tw t1" style="animation-delay:4.17s"><circle cx="150" cy="92" r="3.4" fill="url(#starHalo)"/><circle cx="150" cy="92" r="1.3" fill="#fff"/></g>
+    <g class="tw t2" style="animation-delay:3.34s"><circle cx="238" cy="22" r="4.9" fill="url(#starHalo)"/><circle cx="238" cy="22" r="1.9" fill="#fff"/></g>
+    <path d="M228.5 22H247.5M238 12.5V31.5" stroke="#fff" stroke-width=".5" opacity=".6" class="tw t2" style="animation-delay:3.34s"/>
+    <g class="tw t3" style="animation-delay:2.51s"><circle cx="330" cy="64" r="3.6" fill="url(#starHalo)"/><circle cx="330" cy="64" r="1.4" fill="#fff"/></g>
+    <g class="tw t0" style="animation-delay:1.68s"><circle cx="402" cy="110" r="3.1" fill="url(#starHalo)"/><circle cx="402" cy="110" r="1.2" fill="#fff"/></g>
+    <g class="tw t1" style="animation-delay:0.85s"><circle cx="468" cy="30" r="4.7" fill="url(#starHalo)"/><circle cx="468" cy="30" r="1.8" fill="#fff"/></g>
+    <path d="M459.0 30H477.0M468 21.0V39.0" stroke="#fff" stroke-width=".5" opacity=".6" class="tw t1" style="animation-delay:0.85s"/>
+    <g class="tw t2" style="animation-delay:0.02s"><circle cx="545" cy="88" r="3.4" fill="url(#starHalo)"/><circle cx="545" cy="88" r="1.3" fill="#fff"/></g>
+    <g class="tw t3" style="animation-delay:4.19s"><circle cx="700" cy="40" r="4.4" fill="url(#starHalo)"/><circle cx="700" cy="40" r="1.7" fill="#fff"/></g>
+    <path d="M691.5 40H708.5M700 31.5V48.5" stroke="#fff" stroke-width=".5" opacity=".6" class="tw t3" style="animation-delay:4.19s"/>
+    <g class="tw t0" style="animation-delay:3.36s"><circle cx="760" cy="104" r="3.1" fill="url(#starHalo)"/><circle cx="760" cy="104" r="1.2" fill="#fff"/></g>
+    <g class="tw t1" style="animation-delay:2.53s"><circle cx="110" cy="134" r="2.9" fill="url(#starHalo)"/><circle cx="110" cy="134" r="1.1" fill="#fff"/></g>
+    <g class="tw t2" style="animation-delay:1.70s"><circle cx="780" cy="20" r="3.6" fill="url(#starHalo)"/><circle cx="780" cy="20" r="1.4" fill="#fff"/></g>
+    </g>
+  </g>
+
+  <ellipse cx="300" cy="168" rx="520" ry="70" fill="url(#horizonGlow)"/>
+  <g clip-path="url(#skyClip)"><use href="#skyline"/></g>
+
+  <g id="mistLayer" clip-path="url(#skyClip)">
+    <g class="mist"><ellipse cx="120" cy="176" rx="180" ry="16" fill="url(#mistGradient)"/><ellipse cx="500" cy="170" rx="220" ry="13" fill="url(#mistGradient)"/><ellipse cx="860" cy="178" rx="200" ry="15" fill="url(#mistGradient)"/><ellipse cx="1100" cy="172" rx="180" ry="13" fill="url(#mistGradient)"/></g>
+    <g class="mist slow" opacity=".7"><ellipse cx="260" cy="184" rx="240" ry="11" fill="url(#mistGradient)"/><ellipse cx="700" cy="182" rx="260" ry="12" fill="url(#mistGradient)"/><ellipse cx="1000" cy="185" rx="200" ry="10" fill="url(#mistGradient)"/></g>
+  </g>
+
+  <rect y="168" width="800" height="132" fill="url(#lakeGradient)"/>
+  <g clip-path="url(#lakeClip)" mask="url(#reflectFadeMask)">
+    <g filter="url(#rippleFilter)"><use href="#skyline" transform="translate(0 336) scale(1 -1)"/></g>
+  </g>
+  <g id="moonGlitter" opacity=".8" mask="url(#reflectFadeMask)">
+    <rect x="585" y="178" width="50" height="1.4" fill="url(#glitterGradient)"/><rect x="570" y="190" width="80" height="1.2" fill="url(#glitterGradient)"/><rect x="588" y="204" width="46" height="1.2" fill="url(#glitterGradient)"/><rect x="560" y="220" width="90" height="1.1" fill="url(#glitterGradient)"/><rect x="590" y="238" width="40" height="1" fill="url(#glitterGradient)"/><rect x="572" y="258" width="70" height="1" fill="url(#glitterGradient)"/><rect x="596" y="278" width="26" height="1" fill="url(#glitterGradient)"/>
+  </g>
+  <rect y="167.5" width="800" height="1.5" fill="#ffc894" opacity=".35"/>
+  <rect width="800" height="300" fill="url(#vignetteGradient)"/>
+</svg>

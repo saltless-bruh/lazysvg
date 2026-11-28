@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
+     role="img" aria-labelledby="alertIconTitle">
+  <title id="alertIconTitle">Alert</title>
+  <defs>
+    <!-- Amber -> red, top to bottom. gradientUnits defaults to objectBoundingBox,
+         so x1/y1/x2/y2 are fractions of the triangle's own bounding box. -->
+    <linearGradient id="alertIconGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f90"/>
+      <stop offset="1" stop-color="#f30"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warning triangle: apex at top centre, base across the bottom.
+       The colour after each url() is a fallback: if the paint server ever fails
+       to resolve, the icon degrades to solid amber instead of disappearing. -->
+  <path d="M32 6 L60 56 L4 56 Z"
+        fill="url(#alertIconGrad) #f60"
+        stroke="url(#alertIconGrad) #f60"
+        stroke-width="3"/>
+
+  <!-- Exclamation mark: bar plus dot -->
+  <rect x="29" y="22" width="6" height="20" rx="3" fill="#fff"/>
+  <circle cx="32" cy="48" r="4" fill="#fff"/>
+</svg>

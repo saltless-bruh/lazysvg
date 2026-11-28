@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-labelledby="lumenHeaderTitle">
+  <title id="lumenHeaderTitle">Lumen dashboard header</title>
+  <style>
+    @keyframes lumenGearSpin { to { transform: rotate(360deg); } }
+    .lumen-gear {
+      /* off-centre element: both lines are needed to pivot on the gear itself */
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lumenGearSpin 12s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .lumen-gear { animation: none; } }
+  </style>
+  <rect width="400" height="120" fill="#0b1b3a"/>
+  <text x="24" y="60" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="32" font-weight="600" dominant-baseline="central">Lumen</text>
+  <!-- Settings gear: 8 teeth, outer radius 20, centred at (360,60); hole punched with evenodd -->
+  <g class="lumen-gear" aria-hidden="true">
+    <path fill="#fff" fill-rule="evenodd" d="M374.81 55.42 L379.71 56.62 L379.71 63.38 L374.81 64.58 L373.71 67.23 L376.33 71.55 L371.55 76.33 L367.23 73.71 L364.58 74.81 L363.38 79.71 L356.62 79.71 L355.42 74.81 L352.77 73.71 L348.45 76.33 L343.67 71.55 L346.29 67.23 L345.19 64.58 L340.29 63.38 L340.29 56.62 L345.19 55.42 L346.29 52.77 L343.67 48.45 L348.45 43.67 L352.77 46.29 L355.42 45.19 L356.62 40.29 L363.38 40.29 L364.58 45.19 L367.23 46.29 L371.55 43.67 L376.33 48.45 L373.71 52.77Z M367 60a7 7 0 1 0 -14 0a7 7 0 1 0 14 0Z"/>
+  </g>
+</svg>

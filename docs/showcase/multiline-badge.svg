@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="220" height="70" viewBox="0 0 220 70"
+     role="img" aria-labelledby="ghBadgeTitle ghBadgeDesc">
+  <title id="ghBadgeTitle">custom_GH_Profile — v0.3.0, MIT licensed</title>
+  <desc id="ghBadgeDesc">Status badge: custom_GH_Profile, version 0.3.0, MIT license, built with claude code.</desc>
+
+  <defs>
+    <!-- Dark surface with a faint top-to-bottom falloff so the card reads as a
+         panel on both the light and the dark GitHub README background. -->
+    <linearGradient id="ghBadgeSurface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171d26"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Inset by half the stroke width so the 1px border lands on whole pixels at
+       the natural 220x70 size; non-scaling-stroke keeps it a visible hairline
+       instead of fading to grey when GitHub renders the badge smaller. -->
+  <rect x="0.5" y="0.5" width="219" height="69" rx="9.5"
+        fill="url(#ghBadgeSurface)" stroke="#30363d" stroke-width="1"
+        vector-effect="non-scaling-stroke"/>
+
+  <!-- Three independent <text> lines, not tspans: textLength is only honoured on
+       a bare <text> element across browsers, and it is what pins each line to a
+       known width no matter which monospace font the viewer actually has.
+       Baselines are explicit (26 / 42.5 / 57) rather than dominant-baseline,
+       which is inconsistently implemented; the values were set by measuring the
+       rendered ink so the stack is optically centred, not nominally centred.
+       text-anchor centres each line on
+       x=110, so any residual metric difference spreads evenly on both sides. -->
+  <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+     text-anchor="middle" text-rendering="geometricPrecision">
+
+    <!-- repo name: 163 = 17 chars x 16px x 0.6em advance -->
+    <text x="110" y="26" font-size="16" font-weight="700" fill="#e6edf3"
+          textLength="163" lengthAdjust="spacingAndGlyphs">custom_GH_Profile</text>
+
+    <!-- version + licence: 79 = 12 chars x 11px x 0.6em -->
+    <text x="110" y="42.5" font-size="11" fill="#3fb950"
+          textLength="79" lengthAdjust="spacingAndGlyphs">v0.3.0 - MIT</text>
+
+    <!-- muted footer: 127 = 22 chars x 9px x 0.6em, plus 21 x 0.4 letter-spacing.
+         #7d8590 on this surface is ~5:1 contrast — muted but still legible once
+         the badge is scaled down. -->
+    <text x="110" y="57" font-size="9" letter-spacing="0.4" fill="#7d8590"
+          textLength="127" lengthAdjust="spacingAndGlyphs">built with claude code</text>
+  </g>
+</svg>
