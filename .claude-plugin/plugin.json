@@ -1,6 +1,6 @@
 {
   "name": "lazysvg",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "SVG skill backed by a 120-chapter reference library that downloads on first use: icons, logos, charts, diagrams, animation, text layout, plus a checker for the silent failures (dangling url(#id), duplicate ids, missing viewBox, collapsed multiline text).",
   "author": {
     "name": "saltless-bruh"

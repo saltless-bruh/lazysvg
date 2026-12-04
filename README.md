@@ -239,8 +239,14 @@ anything. I shipped the naive version first and an eval caught it.
   `orient="auto-start-reverse"`, `vector-effect`, `transform-origin` on non-root
   elements — rather than restating that `<circle>` takes a centre and a radius.
 - **Closes the loop**: a verification step that runs the checker before delivery.
+- **Brings over upstream's later guidance** from its `97d3ace` rewrite:
+  - `alt` text for SVG used through `<img>`;
+  - rendering the result at its real size and saying which checks actually ran;
+  - no promise of GPU acceleration;
+  - plain `href` over `xlink:href`;
+  - decorative graphics kept out of keyboard focus.
 
-266 lines, against upstream's 325.
+303 lines, against upstream's 325.
 
 Also drops `essentials-full-text.md`, which upstream ships as a 0-byte file.
 
@@ -267,6 +273,10 @@ generation) and more than one run per cell.
 Worth reporting there, and not fixed by this overlay since it only patches
 installs: the 118 dead toc links, the 0-byte reference file and the stylesheet
 residue all originate upstream.
+
+Upstream's own `SKILL.md` still sends viewBox questions to `essentials ch03`,
+which is *Using SVG in Web Pages*. Coordinates are in `essentials-ch04`, one of
+the four routing errors corrected here.
 
 ## Releasing
 

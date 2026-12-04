@@ -159,6 +159,10 @@ ends of a line, and `refX`/`refY` set the pivot that lands on the vertex.
 **`vector-effect="non-scaling-stroke"`** keeps stroke width constant when the
 graphic scales — usually what you want for icons and diagram rules.
 
+**Link with plain `href`.** SVG 2 takes `<textPath href="#arc">` and
+`<use href="#icon">`. Write `xlink:href` only when the user names an old
+renderer that needs it.
+
 **Give ids meaning.** `skyFade` survives being merged into a page that already
 has gradients; `grad1` collides. Collisions matter because ids are
 document-global once the SVG is inlined.
@@ -180,13 +184,16 @@ const grad = `${id}-fill`;
 
 ## Step 3 — Animate, when asked
 
-Prefer CSS for transforms and opacity — it is GPU-composited and easy to scope.
-Reach for SMIL (`<animate>`) for things CSS cannot touch, such as a path's `d`
-attribute or individual gradient stops.
+Prefer CSS for transforms and opacity: it is simple and easy to scope. Don't
+promise it is GPU-accelerated, because whether an SVG child's animation gets
+composited varies by browser. Add `will-change` only for a problem you have
+measured, since it keeps extra layers alive. Reach for SMIL (`<animate>`) for
+things CSS cannot touch, such as a path's `d` attribute or individual gradient
+stops.
 
 ```css
 @keyframes spin { to { transform: rotate(360deg); } }
-.spinner { animation: spin 1s linear infinite; transform-origin: center; }
+.spinner { animation: spin 1s linear infinite; transform-box: fill-box; transform-origin: center; }
 ```
 
 To rotate or scale an element about its own middle, set **both**
@@ -219,6 +226,17 @@ say so explicitly so a screen reader skips it rather than reading coordinates:
 <!-- decorative instead: aria-hidden="true", and no title -->
 ```
 
+A decorative inline SVG should also contain nothing that can take keyboard
+focus (no links, no `tabindex`), so it is skipped by keyboard users as well as
+screen readers.
+
+**Through `<img>`, the `alt` attribute is the accessible name.** Screen readers
+announce the `<img>` element's `alt`, not the SVG's inner `<title>`. When you
+deliver a file meant for `<img>` or a README, include the alt text in the usage
+line: `<img src="logo.svg" alt="Acme logo">`, or `![Acme logo](logo.svg)` in
+Markdown. Use `alt=""` when it is decorative. Keep the inner `<title>` anyway,
+because it is what shows when the file is opened on its own.
+
 Inline SVG when it needs CSS or scripting from the host page; `<img src>` when it
 is a standalone picture that should cache. `web-ch40.md` covers accessibility
 properly, `web-ch08.md` the embedding trade-offs.
@@ -247,11 +265,30 @@ shipping an export that still carries editor cruft.
 
 Fix what it reports before delivering, rather than passing the warnings along.
 
+**Then look at it.** The checker proves the markup is sound, not that it looks
+right. When a renderer is available, render the result at the size it will be
+used and at a smaller size. A headless browser is best. `rsvg-convert` is a
+fallback: it draws one static frame, and some builds draw no `<textPath>` text
+at all. That is a limit of the preview, not of the file, so never design around
+it. Keep using the right feature, and if your renderer can't show it, say it
+went unchecked. Look for:
+
+- strokes or filter effects clipped at the edges
+- text that is illegible, or set in fonts the target won't have (text in an
+  `<img>` uses the viewer's installed fonts)
+- for a component, several instances on one page, which shows id collisions
+- for animation, motion in a real browser, and the `prefers-reduced-motion`
+  state
+
+In your reply, say which of these checks ran and which didn't. A clean XML parse
+on its own is not evidence that the graphic looks right or is accessible.
+
 ## Delivery
 
 Write the result to a file and show the path — SVG is something the user opens,
 and a wall of markup in the terminal is hard to judge. Include a short note on
-how to use it: the import line for a component, or the `<img>` tag for a file.
+how to use it: the import line for a component, or the `<img>` tag with its
+`alt` text for a file.
 
 - **`.svg`** — standalone, `xmlns` present, `viewBox` set, `width`/`height` at
   the viewBox ratio, and a `<title>` (or `aria-hidden="true"` if decorative).
