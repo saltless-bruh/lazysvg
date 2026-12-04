@@ -134,6 +134,27 @@ third-party marketplaces like this one, so pull in fixes yourself:
 The library rebuilds itself after an update only when the pinned upstream
 commit or the cleanup steps changed. Otherwise the cached copy is kept.
 
+### If upstream becomes unavailable
+
+New installs download the chapters from
+[Zacklinkk/svg-foundry-skill](https://github.com/Zacklinkk/svg-foundry-skill).
+lazysvg doesn't control that repository and doesn't redistribute its contents.
+Installs that already have the library keep working. To be able to build new
+ones without it, keep your own copy of upstream at the pinned commit:
+
+```bash
+# save a verified copy now, while upstream is reachable
+python3 skills/svg-foundry/scripts/setup_library.py --save-source ~/backups/svg-foundry-skill-97d3ace.tar.gz
+
+# later, build from it instead of GitHub
+LAZYSVG_SOURCE=~/backups/svg-foundry-skill-97d3ace.tar.gz python3 skills/svg-foundry/scripts/setup_library.py
+```
+
+`LAZYSVG_SOURCE` (or `--source`) also accepts an https URL of a tarball, or a
+local checkout of upstream. Whatever the source, it must match the pinned
+content hash, so a stale or altered copy is refused rather than used. Keep your
+copy private: it contains the book text.
+
 ## What it changes
 
 The scripts named below live in [`skills/svg-foundry/scripts/`](skills/svg-foundry/scripts/).

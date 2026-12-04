@@ -27,11 +27,24 @@ Where the library goes, first match wins:
                               plugin updates
   <skill dir>/references      everything else: npx installs, install.sh
 
+Where the chapters come from, first match wins:
+
+  --source SRC / $LAZYSVG_SOURCE   an https tarball URL, a local tarball, or a
+                                   local checkout of upstream at the pinned
+                                   commit: a backup or mirror, for when GitHub
+                                   or the upstream repo is unavailable
+  GitHub                           upstream's tarball at PIN (the default)
+
+Every source is checked against the same content hash, so a mirror cannot
+substitute different text.
+
 The last line printed is always `LIBRARY=<path>` on success.
 
     setup_library.py                     # ensure the library, print its path
     setup_library.py --check             # report status, download nothing
     setup_library.py --force             # rebuild even if present
+    setup_library.py --save-source FILE  # keep a verified backup of upstream
+    LAZYSVG_SOURCE=FILE setup_library.py # build from that backup
 """
 from __future__ import annotations
 
@@ -115,42 +128,87 @@ def content_hash(refs: Path) -> str:
     return h.hexdigest()
 
 
-def download(into: Path) -> Path:
-    """Extract upstream's references/ at PIN into `into`/references."""
-    url = f"https://codeload.github.com/{UPSTREAM}/tar.gz/{PIN}"
-    log(f"downloading the reference library ({UPSTREAM} @ {PIN[:7]}) ...")
-    req = urllib.request.Request(url, headers={"User-Agent": "lazysvg-setup"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = r.read(MAX_DOWNLOAD + 1)
-    if len(data) > MAX_DOWNLOAD:
-        raise RuntimeError("download larger than expected; refusing to unpack it")
-    out = into / "references"
-    out.mkdir(parents=True)
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+DEFAULT_SOURCE = f"https://codeload.github.com/{UPSTREAM}/tar.gz/{PIN}"
+
+
+def _wanted(parts: tuple[str, ...]) -> str | None:
+    """Map an archive or checkout path to the name it is kept under, or None.
+
+    Accepts `<root>/references/<name>.md` and `references/<name>.md` -- flat
+    chapter files only -- plus the licence at `<root>/LICENSE` or `LICENSE`.
+    """
+    if parts and parts[-1] == "LICENSE" and len(parts) <= 2:
+        return "UPSTREAM-LICENSE"
+    if len(parts) in (2, 3) and parts[-2] == "references":
+        name = parts[-1]
+        if name.endswith(".md") and not name.startswith("."):
+            return name
+    return None
+
+
+def _unpack_tarball(data: bytes, out: Path) -> None:
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tar:
         for member in tar.getmembers():
-            parts = Path(member.name).parts
-            # upstream's licence travels with the material it covers
-            if len(parts) == 2 and parts[1] == "LICENSE" and member.isfile():
-                src = tar.extractfile(member)
-                if src is not None:
-                    (out / "UPSTREAM-LICENSE").write_bytes(src.read())
-                continue
-            # <repo>-<sha>/references/<file>.md -- flat files only, nothing else
-            if len(parts) != 3 or parts[1] != "references" or not parts[2].endswith(".md"):
-                continue
-            if not member.isfile() or parts[2].startswith(".") or "/" in parts[2]:
+            name = _wanted(Path(member.name).parts)
+            if name is None or not member.isfile():
                 continue
             src = tar.extractfile(member)
             if src is not None:
-                (out / parts[2]).write_bytes(src.read())
+                (out / name).write_bytes(src.read())
+
+
+def _copy_checkout(root: Path, out: Path) -> None:
+    """A git checkout or unpacked copy of upstream: <root>/references/*.md."""
+    refs = root / "references" if (root / "references").is_dir() else root
+    for p in refs.glob("*.md"):
+        if p.is_file() and not p.is_symlink() and not p.name.startswith("."):
+            shutil.copyfile(p, out / p.name)
+    for lic in (root / "LICENSE", refs / "UPSTREAM-LICENSE"):
+        if lic.is_file():
+            shutil.copyfile(lic, out / "UPSTREAM-LICENSE")
+            break
+
+
+def fetch(into: Path, source: str) -> Path:
+    """Put upstream's references/ (and LICENSE) at PIN into `into`/references.
+
+    `source` is an https URL of a tarball, a local tarball, or a local checkout
+    of upstream at the pinned commit. Whatever it is, the content hash checked
+    in prepare() decides whether it is accepted: a mirror cannot substitute
+    different text.
+    """
+    out = into / "references"
+    out.mkdir(parents=True)
+    if source.startswith(("https://", "http://")):
+        where = "GitHub" if source == DEFAULT_SOURCE else source
+        log(f"downloading the reference library ({UPSTREAM} @ {PIN[:7]}) from {where} ...")
+        req = urllib.request.Request(source, headers={"User-Agent": "lazysvg-setup"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read(MAX_DOWNLOAD + 1)
+        if len(data) > MAX_DOWNLOAD:
+            raise RuntimeError("download larger than expected; refusing to unpack it")
+        _unpack_tarball(data, out)
+        return out
+    path = Path(source).expanduser()
+    if path.is_dir():
+        log(f"reading the reference library from {path} ...")
+        _copy_checkout(path, out)
+    elif path.is_file():
+        if path.stat().st_size > MAX_DOWNLOAD:
+            raise RuntimeError(f"{path} is larger than expected; refusing to unpack it")
+        log(f"reading the reference library from {path} ...")
+        _unpack_tarball(path.read_bytes(), out)
+    else:
+        raise RuntimeError(f"source not found: {path}")
     return out
 
 
-def prepare(refs: Path) -> dict:
+def prepare(refs: Path, source: str = DEFAULT_SOURCE) -> dict:
     got = content_hash(refs)
     if got != CONTENT_SHA256:
         raise RuntimeError(
-            f"downloaded content does not match the pinned hash\n  expected {CONTENT_SHA256}\n  got      {got}"
+            f"the source's content does not match the pinned hash\n  expected {CONTENT_SHA256}\n  got      {got}\n"
+            f"  It must be upstream's references/ exactly as at commit {PIN[:7]}, untransformed."
         )
     placeholder = refs / "essentials-full-text.md"
     if placeholder.is_file() and placeholder.stat().st_size == 0:
@@ -165,6 +223,7 @@ def prepare(refs: Path) -> dict:
         "pin": PIN,
         "pipeline": PIPELINE_VERSION,
         "upstream": UPSTREAM,
+        "source": "github" if source == DEFAULT_SOURCE else source,
         "content_sha256": got,
         "chapters": n,
         "residue_lines_removed": sum(removed.values()),
@@ -173,13 +232,13 @@ def prepare(refs: Path) -> dict:
     }
 
 
-def build(dest: Path) -> dict:
+def build(dest: Path, source: str = DEFAULT_SOURCE) -> dict:
     dest.parent.mkdir(parents=True, exist_ok=True)
     # build beside the destination so the final rename stays on one filesystem
     work = Path(tempfile.mkdtemp(prefix=".lazysvg-build-", dir=dest.parent))
     try:
-        refs = download(work)
-        meta = prepare(refs)
+        refs = fetch(work, source)
+        meta = prepare(refs, source)
         (refs / MARKER).write_text(json.dumps(meta, indent=2) + "\n")
         old = None
         if dest.exists():
@@ -193,14 +252,61 @@ def build(dest: Path) -> dict:
         shutil.rmtree(work, ignore_errors=True)
 
 
+def save_source(dest_file: Path, source: str) -> int:
+    """Save a verified copy of the pinned upstream tarball, for use as a backup source.
+
+    The copy is upstream's own archive, byte for byte. It is checked against the
+    content hash before it is written, so a saved backup is known to be usable.
+    """
+    if source.startswith(("https://", "http://")):
+        log(f"downloading {UPSTREAM} @ {PIN[:7]} ...")
+        req = urllib.request.Request(source, headers={"User-Agent": "lazysvg-setup"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read(MAX_DOWNLOAD + 1)
+    else:
+        src = Path(source).expanduser()
+        if not src.is_file():
+            log(f"--save-source needs a tarball or URL as its source, not {src}")
+            return 2
+        data = src.read_bytes()
+    if len(data) > MAX_DOWNLOAD:
+        log("source larger than expected; not saving it")
+        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "references"
+        out.mkdir()
+        _unpack_tarball(data, out)
+        got = content_hash(out)
+    if got != CONTENT_SHA256:
+        log(f"not saved: content does not match the pinned hash ({got[:12]}… != {CONTENT_SHA256[:12]}…)")
+        return 1
+    dest_file.parent.mkdir(parents=True, exist_ok=True)
+    part = dest_file.with_name(dest_file.name + ".part")
+    part.write_bytes(data)
+    part.replace(dest_file)
+    log(f"saved {len(data):,} bytes, verified against the pinned hash")
+    print(f"SOURCE={dest_file}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dest", help="where the library goes (overrides everything)")
     ap.add_argument("--plugin-data", default="", help="a Claude Code plugin's ${CLAUDE_PLUGIN_DATA}")
     ap.add_argument("--check", action="store_true", help="report status only; download nothing")
     ap.add_argument("--force", action="store_true", help="rebuild even if the library is present")
+    ap.add_argument(
+        "--source",
+        help="where to get upstream's chapters: an https tarball URL, a local tarball, or a local "
+        "checkout, at the pinned commit (default: $LAZYSVG_SOURCE, else GitHub)",
+    )
+    ap.add_argument("--save-source", metavar="FILE", help="save the pinned upstream tarball to FILE, verified, and exit")
     ap.add_argument("--print-content-hash", metavar="DIR", help=argparse.SUPPRESS)
     args = ap.parse_args()
+    source = args.source or os.environ.get("LAZYSVG_SOURCE") or DEFAULT_SOURCE
+
+    if args.save_source:
+        return save_source(Path(args.save_source).expanduser(), source)
 
     if args.print_content_hash:
         print(content_hash(Path(args.print_content_hash)))
@@ -221,11 +327,12 @@ def main() -> int:
         return 0
 
     try:
-        meta = build(dest)
+        meta = build(dest, source)
     except Exception as e:  # report plainly; the agent relays this to the user
         log(f"lazysvg: could not prepare the reference library: {e}")
         log("The skill still works without it, from SKILL.md alone. To retry: rerun this")
-        log("script, or set LAZYSVG_LIBRARY to an existing library directory.")
+        log("script. If upstream is unreachable, point LAZYSVG_SOURCE (or --source) at a")
+        log(f"saved copy of upstream at commit {PIN[:7]}: a tarball, or a checkout.")
         return 1
     log(
         f"library ready: {meta['chapters']} chapters, {meta['toc_links_repaired']} index links repaired, "
